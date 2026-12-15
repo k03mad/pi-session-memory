@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-tool-recall",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Compact Pi sessions locally and let the agent retrieve earlier messages, tool results and file changes",
   "keywords": [
     "compaction",
@@ -19,6 +19,7 @@
   "files": [
     "app/*.ts",
     "index.ts",
+    "CHANGELOG.md",
     "LICENSE",
     "README.md"
   ],
