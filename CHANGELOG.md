@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.4]
+
+### Fixed
+
+- Long queries no longer clear the card background when shortened.
+
 ## [0.1.3]
 
 ### Changed

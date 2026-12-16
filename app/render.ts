@@ -23,11 +23,8 @@ export const renderCall: NonNullable<Definition['renderCall']> = (args, theme, c
   const text = plain(label).replaceAll('\n', ' ');
   const title = theme.fg('toolTitle', theme.bold('recall'));
 
-  return new Text(
-    `${title} ${theme.fg('accent', context.expanded ? text : truncateToWidth(text, 100))}`,
-    0,
-    0,
-  );
+  const prompt = context.expanded ? text : stripTerminalSequences(truncateToWidth(text, 100));
+  return new Text(`${title} ${theme.fg('accent', prompt)}`, 0, 0);
 };
 
 export const renderResult: NonNullable<Definition['renderResult']> = (
