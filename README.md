@@ -1,8 +1,13 @@
-[pi-cmd-btw](https://github.com/k03mad/pi-cmd-btw) · [pi-cmd-context](https://github.com/k03mad/pi-cmd-context) · [pi-session-name](https://github.com/k03mad/pi-session-name) · [pi-tool-background](https://github.com/k03mad/pi-tool-background) · **`pi-tool-recall`** · [pi-tool-todo](https://github.com/k03mad/pi-tool-todo) · [pi-ui-bell](https://github.com/k03mad/pi-ui-bell) · [pi-ui-edit](https://github.com/k03mad/pi-ui-edit) · [pi-ui-timer](https://github.com/k03mad/pi-ui-timer)
-
 # Pi Tool Recall
 
 [Pi](https://pi.dev) compacts long sessions without an extra model request and can look up the original conversation when the summary leaves something out.
+
+<p align="center">
+  <a href="https://github.com/k03mad/pi-cmd-btw">btw</a> · <a href="https://github.com/k03mad/pi-cmd-context">context</a>
+  │ <a href="https://github.com/k03mad/pi-tool-background">background</a> · <strong><code>recall</code></strong> · <a href="https://github.com/k03mad/pi-tool-todo">todo</a>
+  │ <a href="https://github.com/k03mad/pi-ui-bell">bell</a> · <a href="https://github.com/k03mad/pi-ui-edit">edit</a> · <a href="https://github.com/k03mad/pi-ui-timer">timer</a>
+  │ <a href="https://github.com/k03mad/pi-session-name">session-name</a>
+</p>
 
 ![Pi using recall after compaction to find out why the activity feed uses cursor pagination instead of offsets](./screenshot.png)
 
