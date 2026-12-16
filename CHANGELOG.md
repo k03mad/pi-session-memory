@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3]
+
+### Changed
+
+- Recall now decodes only the requested page of expanded messages and file contents.
+- Simplified how compaction selects the messages to keep and how recall handles shell commands and search matches.
+
 ## [0.1.2]
 
 ### Changed

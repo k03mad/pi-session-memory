@@ -8,7 +8,7 @@ import {
 } from '@earendil-works/pi-coding-agent';
 
 import type {Rules} from './config.ts';
-import {type Projected, type Message, numbers} from './session.ts';
+import {callsOf, type Projected, type Message, numbers} from './session.ts';
 import {summarize} from './summary.ts';
 import type {Details, Previous} from './transcript.ts';
 
@@ -24,9 +24,8 @@ const format = (n: number): string => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` :
 export const chooseCut = (rows: Projected[], target: number): number => {
   const results = new Set<string>();
   let size = 0;
-  let anchor;
   let expanded;
-  let budget;
+  let budget = rows.length;
 
   for (let i = rows.length - 1; i > 0; i--) {
     const row = rows[i];
@@ -40,17 +39,16 @@ export const chooseCut = (rows: Projected[], target: number): number => {
 
     if (message.role === 'toolResult') {
       results.add(message.toolCallId);
+      continue;
     }
 
     if (message.role === 'assistant') {
-      for (const part of message.content) {
-        if (part.type === 'toolCall') {
-          results.delete(part.id);
-        }
+      for (const call of callsOf(message)) {
+        results.delete(call.id);
       }
     }
 
-    if (results.size > 0 || message.role === 'toolResult') {
+    if (results.size > 0) {
       continue;
     }
 
@@ -62,22 +60,18 @@ export const chooseCut = (rows: Projected[], target: number): number => {
       continue;
     }
 
-    anchor ??= {i, size};
-
-    if (size <= target) {
-      expanded = i;
+    if (expanded === undefined && size > 0.2 * target) {
+      return size > 2.5 * target ? budget : i;
     }
 
     if (size > target) {
       break;
     }
+
+    expanded = i;
   }
 
-  if (!anchor || anchor.size > 2.5 * target) {
-    return budget ?? rows.length;
-  }
-
-  return anchor.size <= 0.2 * target ? (expanded ?? anchor.i) : anchor.i;
+  return expanded ?? budget;
 };
 
 export const compact = (

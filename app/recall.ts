@@ -149,26 +149,33 @@ const fileOperation = (message: Message, path: string): string => {
 // Reserve space for counts, navigation and hints, including on continuation pages.
 const BODY_BYTES = DEFAULT_MAX_BYTES - 512;
 
-export const chunks = function* (text: string): Generator<string> {
+const textPage = (text: string, page: number): Page => {
   const bytes = Buffer.from(text);
   let start = 0;
+  let pages = 0;
+  let body = '';
 
-  while (start + BODY_BYTES < bytes.length) {
-    let end = start + BODY_BYTES;
-    const newline = bytes.subarray(start, end).lastIndexOf(10);
+  do {
+    let end = Math.min(start + BODY_BYTES, bytes.length);
 
-    end = newline === -1 ? end : start + newline + 1;
+    if (end < bytes.length) {
+      const newline = bytes.subarray(start, end).lastIndexOf(10);
+      end = newline === -1 ? end : start + newline + 1;
 
-    // Do not split UTF-8 continuation bytes across pages.
-    while (bytes.readUInt8(end) >= 128 && bytes.readUInt8(end) < 192) {
-      end--;
+      // Do not split UTF-8 continuation bytes across pages.
+      while (bytes.readUInt8(end) >= 128 && bytes.readUInt8(end) < 192) {
+        end--;
+      }
     }
 
-    yield bytes.toString('utf8', start, end);
-    start = end;
-  }
+    if (++pages === page) {
+      body = bytes.toString('utf8', start, end);
+    }
 
-  yield bytes.toString('utf8', start);
+    start = end;
+  } while (start < bytes.length);
+
+  return {body, pages};
 };
 
 const header = (row: Pick<Row, 'n' | 'role'>): string => `#${row.n} [${clip(row.role, 80)}] `;
@@ -213,19 +220,6 @@ const pageOf = <T>(items: T[], size: number, page: number, render: (value: T) =>
   const pages = Math.max(1, Math.ceil(items.length / size));
   const slice = items.slice((page - 1) * size, page * size);
   return {pages, body: slice.map(item => render(item)).join('\n\n')};
-};
-
-const textPage = (text: string, page: number): Page => {
-  let body = '',
-    pages = 0;
-
-  for (const part of chunks(text)) {
-    if (++pages === page) {
-      body = part;
-    }
-  }
-
-  return {body, pages};
 };
 
 export const recall = (

@@ -51,13 +51,10 @@ const shorten = (text: string, head: number, tail: number): string => {
 
 const label = (call: Call): string => {
   const files = paths(call.args);
-  let value: unknown = files[0];
 
-  if (call.command) {
-    value = commandLines(call.command).join('; ');
-  }
-
-  value ??= call.args['query'] ?? call.args['code'] ?? call.args['name'];
+  const value = call.command
+    ? commandLines(call.command).join('; ')
+    : (files[0] ?? call.args['query'] ?? call.args['code'] ?? call.args['name']);
 
   return (
     call.name +

@@ -121,23 +121,14 @@ const regexHits = (
 };
 
 const literalHit = (text: string, term: string): {at: number; tf: number} | undefined => {
-  if (!term) {
-    return;
-  }
-
-  const at = text.indexOf(term);
-
-  if (at === -1) {
-    return;
-  }
-
+  const at = term ? text.indexOf(term) : -1;
   let tf = 0;
 
   for (let pos = at; pos >= 0; pos = text.indexOf(term, pos + term.length)) {
     tf++;
   }
 
-  return {at, tf};
+  return tf ? {at, tf} : undefined;
 };
 
 const keywords = (docs: string[], query: string, check: () => void, deadline: number): Ranked[] => {

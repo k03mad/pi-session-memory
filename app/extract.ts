@@ -23,21 +23,15 @@ export const commandLines = (raw: string): string[] => {
   const result: string[] = [];
   let end: string | undefined;
 
-  for (const line of lines) {
-    if (end) {
-      if (line.trim() === end) {
-        end = undefined;
-      }
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
 
-      continue;
+    if (line === end) {
+      end = undefined;
+    } else if (!end && line && !line.startsWith('#')) {
+      result.push(line);
+      end = line.match(/<<-?\s*['"]?([\w.-]+)['"]?$/u)?.[1];
     }
-
-    if (!line.trim() || line.trimStart().startsWith('#')) {
-      continue;
-    }
-
-    result.push(line.trim());
-    end = line.match(/<<-?\s*['"]?([\w.-]+)['"]?\s*$/u)?.[1];
   }
 
   return result;
