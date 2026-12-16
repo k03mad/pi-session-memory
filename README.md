@@ -1,11 +1,15 @@
 <p align="center">
-  <a href="https://github.com/k03mad/pi-cmd-btw">btw</a> · <a href="https://github.com/k03mad/pi-cmd-context">context</a>
-  │ <a href="https://github.com/k03mad/pi-tool-background">background</a> · <strong><code>recall</code></strong> · <a href="https://github.com/k03mad/pi-tool-todo">todo</a> · <a href="https://github.com/k03mad/pi-tool-web">web</a>
-  │ <a href="https://github.com/k03mad/pi-ui-bell">bell</a> · <a href="https://github.com/k03mad/pi-ui-clean-copy">copy</a> · <a href="https://github.com/k03mad/pi-ui-edit">edit</a> · <a href="https://github.com/k03mad/pi-ui-footer">footer</a> · <a href="https://github.com/k03mad/pi-ui-timer">timer</a>
-  │ <a href="https://github.com/k03mad/pi-session-name">name</a> · <a href="https://github.com/k03mad/pi-session-temp">temp</a>
-  │ <a href="https://github.com/k03mad/pi-openai-fast">fast</a>
-  │ <a href="https://github.com/k03mad/pi-config-backup">backup</a>
-  │ <a href="https://github.com/k03mad/pi-prompt-code-audit">audit</a> · <a href="https://github.com/k03mad/pi-prompt-codex-image">image</a>
+  <a href="https://github.com/k03mad/pi-cmd-btw">btw</a>
+  <a href="https://github.com/k03mad/pi-cmd-context">context</a>&thinsp;│&thinsp;<a href="https://github.com/k03mad/pi-tool-background">background</a>
+  <strong><code>recall</code></strong>
+  <a href="https://github.com/k03mad/pi-tool-todo">todo</a>
+  <a href="https://github.com/k03mad/pi-tool-web">web</a>&thinsp;│&thinsp;<a href="https://github.com/k03mad/pi-ui-bell">bell</a>
+  <a href="https://github.com/k03mad/pi-ui-clean-copy">copy</a>
+  <a href="https://github.com/k03mad/pi-ui-edit">edit</a>
+  <a href="https://github.com/k03mad/pi-ui-footer">footer</a>
+  <a href="https://github.com/k03mad/pi-ui-timer">timer</a>&thinsp;│&thinsp;<a href="https://github.com/k03mad/pi-session-name">name</a>
+  <a href="https://github.com/k03mad/pi-session-temp">temp</a>&thinsp;│&thinsp;<a href="https://github.com/k03mad/pi-openai-fast">fast</a>&thinsp;│&thinsp;<a href="https://github.com/k03mad/pi-config-backup">backup</a>&thinsp;│&thinsp;<a href="https://github.com/k03mad/pi-prompt-code-audit">audit</a>
+  <a href="https://github.com/k03mad/pi-prompt-codex-image">image</a>
 </p>
 
 # Pi Tool Recall
@@ -30,7 +34,7 @@ Compaction is extractive: `/compact` doesn’t use custom instructions. The summ
 
 ## Configuration
 
-Optional: add a `tool-recall` section to `~/.pi/agent/ext-config.json` and run `/reload`. These lists extend the defaults. Names are literal, not regular expressions.
+To extend the default lists, add a `tool-recall` section to `~/.pi/agent/ext-config.json`. Names are literal, not regular expressions.
 
 ```json
 {
