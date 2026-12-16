@@ -11,7 +11,7 @@
 
 [Pi](https://pi.dev) compacts long sessions without an extra model request and can look up the original conversation when the summary leaves something out.
 
-![Pi using recall after compaction to find out why the activity feed uses cursor pagination instead of offsets](./screenshot.png)
+![Pi using recall after compaction to find out why the activity feed uses cursor pagination instead of offsets](./screenshot.svg)
 
 ## Install
 
