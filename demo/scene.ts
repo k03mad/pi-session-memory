@@ -1,1 +1,1 @@
-export default [{cols: 88, rows: 32, marker: '3 messages'}];
+export default [{marker: '3 messages'}];
