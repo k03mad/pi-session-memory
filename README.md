@@ -23,7 +23,7 @@ pi install npm:@k03mad/pi-tool-recall
 - Pi can search the current branch by keyword or regular expression, read the surrounding conversation and retrieve the original edits or tool results, even after you resume a session.
 - After compaction, Pi shows the estimated token savings and how many recent turns it kept.
 
-Compaction is extractive: `/compact` doesn’t use custom instructions. The summary and any messages Pi retrieves become part of the model’s context as usual.
+`/compact` doesn’t use custom instructions.
 
 ## Configuration
 
