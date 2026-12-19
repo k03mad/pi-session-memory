@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0]
+
+### Changed
+
+- **Breaking:** Pass `range` and `expand` as arrays of message numbers and `page` as a number. The tool no longer converts shorthand strings or reverses ranges.
+- Custom file tools must use `path` or `paths` instead of `file_path`. Edit previews now read changes from the `edits` array.
+
 ## [0.1.9]
 
 ### Changed

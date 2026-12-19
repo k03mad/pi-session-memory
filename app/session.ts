@@ -51,7 +51,7 @@ export const clip = (text: string, max: number): string =>
   text.length <= max ? text : `${text.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/u, '')}…`;
 
 export const paths = (args: Record<string, unknown>): string[] =>
-  (Array.isArray(args['paths']) ? args['paths'] : [args['path'] ?? args['file_path']]).filter(
+  (Array.isArray(args['paths']) ? args['paths'] : [args['path']]).filter(
     (p): p is string => typeof p === 'string' && p.length > 0,
   );
 

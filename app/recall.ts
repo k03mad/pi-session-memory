@@ -47,58 +47,6 @@ interface Page {
   pages: number;
 }
 
-const toIndex = (value: unknown): unknown =>
-  typeof value === 'string' && /^#?\d+$/.test(value.trim())
-    ? Number(value.trim().replace('#', ''))
-    : value;
-
-export const prepareArguments = (input: unknown): Args => {
-  const raw = input as Record<string, unknown> | undefined;
-  const args: Record<string, unknown> = {};
-
-  for (const key of ['query', 'range', 'expand', 'page']) {
-    const value = raw?.[key];
-
-    if (value !== undefined && value !== null) {
-      args[key] = key === 'page' ? toIndex(value) : value;
-    }
-  }
-
-  for (const key of ['range', 'expand']) {
-    let value = args[key];
-
-    if (value === undefined) {
-      continue;
-    }
-
-    if (typeof value === 'string') {
-      let text = value.trim().replaceAll(/^\[|\]$/g, '');
-
-      if (key === 'range') {
-        text = text.replace(/^(#?\d+)\s*(?:-|\.\.|to)\s*(#?\d+)$/i, '$1,$2');
-      }
-
-      value = text.split(/[,\s]+/);
-    }
-
-    const list = (Array.isArray(value) ? value : [value]).map(item => toIndex(item));
-
-    if (key === 'range') {
-      if (list.length === 1) {
-        list.push(list[0]);
-      }
-
-      if (Number(list[1]) < Number(list[0])) {
-        list.reverse();
-      }
-    }
-
-    args[key] = list;
-  }
-
-  return args as Args;
-};
-
 const normalizePath = (path: string): string => path.replaceAll('\\', '/');
 
 const fileOperation = (message: Message, path: string): string => {
@@ -113,7 +61,11 @@ const fileOperation = (message: Message, path: string): string => {
     let text: unknown = args['content'];
 
     if (typeof text !== 'string') {
-      const edits = (Array.isArray(args['edits']) ? args['edits'] : [args]) as {
+      if (!Array.isArray(args['edits'])) {
+        continue;
+      }
+
+      const edits = args['edits'] as {
         oldText?: string;
         newText?: string;
       }[];

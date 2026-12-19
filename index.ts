@@ -2,7 +2,7 @@ import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 
 import {compact, notify} from './app/compact.ts';
 import {loadRules, rulesFor} from './app/config.ts';
-import {parameters, prepareArguments, recall} from './app/recall.ts';
+import {parameters, recall} from './app/recall.ts';
 import {renderCall, renderResult} from './app/render.ts';
 
 export default function toolRecall(pi: ExtensionAPI): void {
@@ -39,7 +39,6 @@ export default function toolRecall(pi: ExtensionAPI): void {
       'Retrieve session history, including before compaction. Use exactly one of query, range or expand.',
     promptSnippet: 'Retrieve earlier session history',
     parameters,
-    prepareArguments,
     execute(_id, args, signal, _onUpdate, ctx) {
       return Promise.resolve(recall(args, ctx.sessionManager, signal));
     },

@@ -47,7 +47,7 @@ To extend the default lists, add a `tool-recall` section to `~/.pi/agent/ext-con
 
 - `buildCommands` and `workflowCommands` give matching commands higher priority in the summary. `groupById` groups repeated lookups by the numeric ID following a command.
 - `vcs` recognizes additional Git-style commands such as `hg commit -m`.
-- `shellTools`, `readTools` and `editTools` identify additional tools by name. Shell tools supply a `command`; file tools supply `path`, `file_path` or `paths`.
+- `shellTools`, `readTools` and `editTools` identify additional tools by name. Shell tools supply a `command`; file tools supply `path` or `paths`.
 
 ## Acknowledgments
 
