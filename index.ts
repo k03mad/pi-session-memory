@@ -37,6 +37,7 @@ export default function toolRecall(pi: ExtensionAPI): void {
     label: 'Recall',
     description:
       'Retrieve session history, including before compaction. Use exactly one of query, range or expand.',
+    promptSnippet: 'Retrieve earlier session history',
     parameters,
     prepareArguments,
     execute(_id, args, signal, _onUpdate, ctx) {
