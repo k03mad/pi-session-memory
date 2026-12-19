@@ -17,9 +17,20 @@ const index = Type.Integer({minimum: 1});
 
 export const parameters = Type.Object(
   {
-    query: Type.Optional(Type.String({minLength: 1})),
-    range: Type.Optional(Type.Array(index, {minItems: 2, maxItems: 2})),
-    expand: Type.Optional(Type.Array(index, {minItems: 1})),
+    query: Type.Optional(
+      Type.String({
+        minLength: 1,
+        description: 'Keyword, regex or #N:path for file changes in message N',
+      }),
+    ),
+    range: Type.Optional(
+      Type.Array(index, {
+        minItems: 2,
+        maxItems: 2,
+        description: 'Preview messages [from, to] inclusive',
+      }),
+    ),
+    expand: Type.Optional(Type.Array(index, {minItems: 1, description: 'Full messages by number'})),
     page: Type.Optional(index),
   },
   {additionalProperties: false},

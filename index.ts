@@ -35,15 +35,8 @@ export default function toolRecall(pi: ExtensionAPI): void {
   pi.registerTool({
     name: 'recall',
     label: 'Recall',
-    promptSnippet: 'Recall earlier parts of this session before saying the context is gone.',
-    description: `Recall earlier parts of this session, including history before compaction.
-Use it before saying the context is gone. Pick one per call:
-- query: keyword or regex search, 5 results per page.
-- range: [from, to], message previews in order, 20 per page.
-- expand: [N, ...], full messages by index.
-- query: "#N:path", file operation content from message N.
-#N refers to message indices in summaries and search results.
-Use page for pagination (starts at 1). Results are limited to 50 KB per page.`,
+    description:
+      'Retrieve session history, including before compaction. Use exactly one of query, range or expand.',
     parameters,
     prepareArguments,
     execute(_id, args, signal, _onUpdate, ctx) {

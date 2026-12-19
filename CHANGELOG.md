@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.7]
+
+### Changed
+
+- Moved search and message lookup instructions to the `recall` parameters and removed the duplicate system prompt entry.
+
 ## [0.1.6]
 
 ### Changed
