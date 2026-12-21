@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.3]
+
+### Changed
+
+- Added sting8k’s copyright notice to the MIT license and clarified the README credit for `pi-vcc`.
+
 ## [0.2.2]
 
 ### Changed

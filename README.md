@@ -49,4 +49,4 @@ To extend the default lists, add a `tool-recall` section to `~/.pi/agent/ext-con
 
 ## Acknowledgments
 
-Inspired by [@sting8k](https://github.com/sting8k)’s [pi-vcc](https://github.com/sting8k/pi-vcc).
+Based in part on [@sting8k](https://github.com/sting8k)’s [pi-vcc](https://github.com/sting8k/pi-vcc).
