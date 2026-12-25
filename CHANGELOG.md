@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0]
+
+### Changed
+
+- **Breaking:** Install `@k03mad/pi-session-memory` instead of `@k03mad/pi-tool-recall` and rename the `tool-recall` section in `ext-config.json` to `session-memory`. The tool is still called `recall`.
+- Compaction no longer carries forward metadata saved under the old package name.
+
 ## [0.2.3]
 
 ### Changed

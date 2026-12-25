@@ -55,5 +55,5 @@ export const summarize = (
   const separator = '\n\n---\n\n';
   const prefix = header && lines.length > 0 ? header + separator : header;
   const summary = transcript(lines, prefix, spans) + separator + note;
-  return {summary, details: {compactor: 'tool-recall' as const, files, commits, users, spans}};
+  return {summary, details: {compactor: 'session-memory' as const, files, commits, users, spans}};
 };

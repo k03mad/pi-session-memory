@@ -74,7 +74,7 @@ export const rulesFor = (settings: unknown = {}): Rules => {
 export const loadRules = async (): Promise<Rules | undefined> => {
   try {
     const text = await readFile(path.join(getAgentDir(), 'ext-config.json'), 'utf8');
-    return rulesFor(record(JSON.parse(text))['tool-recall']);
+    return rulesFor(record(JSON.parse(text))['session-memory']);
   } catch (err) {
     if (err instanceof Error && 'code' in err && err.code === 'ENOENT') {
       return rulesFor();

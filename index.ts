@@ -5,7 +5,7 @@ import {loadRules, rulesFor} from './app/config.ts';
 import {parameters, recall} from './app/recall.ts';
 import {renderCall, renderResult} from './app/render.ts';
 
-export default function toolRecall(pi: ExtensionAPI): void {
+export default function sessionMemory(pi: ExtensionAPI): void {
   let rules = rulesFor();
 
   pi.on('session_start', async (_event, ctx) => {
@@ -13,7 +13,7 @@ export default function toolRecall(pi: ExtensionAPI): void {
     rules = settings ?? rulesFor();
 
     if (!settings && ctx.hasUI) {
-      ctx.ui.notify('recall: Invalid ext-config.json settings. Using defaults.', 'warning');
+      ctx.ui.notify('session-memory: Invalid ext-config.json settings. Using defaults.', 'warning');
     }
   });
 
@@ -23,7 +23,7 @@ export default function toolRecall(pi: ExtensionAPI): void {
     } catch {
       // An unhandled hook error would hand the transcript to the default LLM compactor.
       if (ctx.hasUI) {
-        ctx.ui.notify('recall: Local compaction failed. Compaction cancelled.', 'error');
+        ctx.ui.notify('session-memory: Local compaction failed. Compaction cancelled.', 'error');
       }
 
       return {cancel: true};

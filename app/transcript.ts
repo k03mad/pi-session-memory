@@ -11,7 +11,7 @@ export interface Line {
 export type Span = [string, number, number];
 
 export interface Details extends Records {
-  compactor: 'tool-recall';
+  compactor: 'session-memory';
   spans: Span[];
   stats: {ratio: number; kept: number; total: number};
 }

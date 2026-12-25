@@ -102,7 +102,7 @@ export const compact = (
     if (sourceEntry.type === 'compaction') {
       if (
         messages.length > 0 &&
-        (sourceEntry.details as Partial<Details> | undefined)?.compactor === 'tool-recall'
+        (sourceEntry.details as Partial<Details> | undefined)?.compactor === 'session-memory'
       ) {
         previous = sourceEntry as Previous;
       }
@@ -165,7 +165,7 @@ export const notify = (
 ): void => {
   const {details, tokensBefore, summary} = compactionEntry as Previous;
 
-  if (!ctx.hasUI || !fromExtension || details?.compactor !== 'tool-recall') {
+  if (!ctx.hasUI || !fromExtension || details?.compactor !== 'session-memory') {
     return;
   }
 
@@ -173,7 +173,7 @@ export const notify = (
   const {messages} = ctx.sessionManager.buildSessionProjection();
   const after = Math.ceil(messages.reduce((n, m) => n + chars(m), 0) / ratio);
   const reduction = tokensBefore ? ` (${Math.round(100 * (after / tokensBefore - 1))}%)` : '';
-  const text = `recall: ${format(tokensBefore)} → ~${format(after)} tokens${reduction} · summary ~${format(Math.ceil(summary.length / ratio))} · kept ${kept}/${total} turns`;
+  const text = `session-memory: ${format(tokensBefore)} → ~${format(after)} tokens${reduction} · summary ~${format(Math.ceil(summary.length / ratio))} · kept ${kept}/${total} turns`;
   // Pi clears and redraws the chat after session_compact.
   setImmediate(() => ctx.ui.notify(text, 'info'));
 };

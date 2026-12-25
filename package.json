@@ -1,5 +1,5 @@
 {
-  "name": "@k03mad/pi-tool-recall",
+  "name": "@k03mad/pi-session-memory",
   "version": "0.3.0",
   "description": "Compact Pi sessions locally and let the agent retrieve earlier messages, tool results and file changes",
   "keywords": [
@@ -14,7 +14,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/k03mad/pi-tool-recall.git"
+    "url": "git+https://github.com/k03mad/pi-session-memory.git"
   },
   "files": [
     "app/*.ts",
@@ -55,6 +55,6 @@
     "extensions": [
       "./index.ts"
     ],
-    "image": "https://raw.githubusercontent.com/k03mad/pi-tool-recall/master/screenshot.svg"
+    "image": "https://raw.githubusercontent.com/k03mad/pi-session-memory/master/screenshot.svg"
   }
 }
