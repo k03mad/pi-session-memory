@@ -7,7 +7,7 @@ interface Commit {
 }
 
 export interface Records {
-  files: {Modified: string[]; Read: string[]; Created?: string[]};
+  files: {Modified: string[]; Read: string[]};
   commits: Commit[];
   users: {text: string; n: number}[];
 }
@@ -104,10 +104,6 @@ const recent = <T>(
 export const extract = (events: Event[], rules: Rules, previous?: Records): Records => {
   const saved = previous?.files;
   const files = {Modified: [...(saved?.Modified ?? [])], Read: [...(saved?.Read ?? [])]};
-
-  for (const name of saved?.Created ?? []) {
-    recent(files.Modified, name, 10);
-  }
 
   const commits = [...(previous?.commits ?? [])];
   const users = [...(previous?.users ?? [])];

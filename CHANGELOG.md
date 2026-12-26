@@ -1,10 +1,16 @@
 # Changelog
 
+## [0.3.2]
+
+### Changed
+
+- Compaction now carries forward only the `Modified` and `Read` file lists.
+
 ## [0.3.1]
 
 ### Fixed
 
-- Compaction summaries now list writes under `Modified` instead of guessing whether a file was created or overwritten. Files marked `Created` in earlier summaries carry over to `Modified`.
+- Compaction summaries now list writes under `Modified` instead of guessing whether a file was created or overwritten.
 - `recall` now reports an error when a message range is missing an endpoint.
 
 ## [0.3.0]
