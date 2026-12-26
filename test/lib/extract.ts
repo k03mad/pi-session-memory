@@ -62,7 +62,7 @@ test('tracks distinct recent messages and successful file operations across summ
     rulesFor(),
   );
 
-  assert.deepEqual(first.files, {Read: ['a'], Modified: ['a', 'c'], Created: ['b']});
+  assert.deepEqual(first.files, {Read: ['a'], Modified: ['a', 'b', 'c']});
 
   const next = extract(
     [
@@ -81,4 +81,20 @@ test('tracks distinct recent messages and successful file operations across summ
   assert.equal(next.users.length, 15);
   assert.equal(next.users[0]?.n, 4);
   assert.deepEqual(first.files.Read, ['a']);
+});
+
+test('merges previously created files into the ten most recent changes without duplicates', () => {
+  const previous = {
+    files: {
+      Modified: ['old', 'a', 'b'],
+      Created: ['b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'],
+      Read: [],
+    },
+    commits: [],
+    users: [],
+  };
+
+  const next = extract([tool('write', 'j'), tool('edit', 'c')], rulesFor(), previous);
+  assert.deepEqual(next.files.Modified, ['a', 'b', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'c']);
+  assert.deepEqual(previous.files.Modified, ['old', 'a', 'b']);
 });

@@ -7,7 +7,7 @@ interface Commit {
 }
 
 export interface Records {
-  files: {Modified: string[]; Created: string[]; Read: string[]};
+  files: {Modified: string[]; Read: string[]; Created?: string[]};
   commits: Commit[];
   users: {text: string; n: number}[];
 }
@@ -102,9 +102,12 @@ const recent = <T>(
 };
 
 export const extract = (events: Event[], rules: Rules, previous?: Records): Records => {
-  const files: Records['files'] = structuredClone(
-    previous?.files ?? {Modified: [], Created: [], Read: []},
-  );
+  const saved = previous?.files;
+  const files = {Modified: [...(saved?.Modified ?? [])], Read: [...(saved?.Read ?? [])]};
+
+  for (const name of saved?.Created ?? []) {
+    recent(files.Modified, name, 10);
+  }
 
   const commits = [...(previous?.commits ?? [])];
   const users = [...(previous?.users ?? [])];
@@ -139,11 +142,7 @@ export const extract = (events: Event[], rules: Rules, previous?: Records): Reco
         const name = clip(oneLine(path), 350);
 
         if (rules.edit.has(call.name.toLowerCase())) {
-          const created =
-            files.Created.includes(name) ||
-            (call.name === 'write' && !files.Read.includes(name) && !files.Modified.includes(name));
-
-          recent(created ? files.Created : files.Modified, name, 10);
+          recent(files.Modified, name, 10);
         } else if (rules.read.has(call.name.toLowerCase())) {
           recent(files.Read, name, 10);
         }

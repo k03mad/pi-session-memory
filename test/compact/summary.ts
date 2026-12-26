@@ -23,13 +23,21 @@ test('keeps actionable sections and original message numbers across compaction',
   const rules = rulesFor();
   const first = summarize(rows, files, 4000, rules);
   assert.ok(first);
-  assert.match(first.summary, /Created: b/u);
+  assert.match(first.summary, /Modified: b/u);
+  assert.doesNotMatch(first.summary, /Created:/u);
   assert.match(first.summary, /abcdef1: title/u);
   assert.match(first.summary, /change colors \(#1\)/u);
-  const previous = first as Previous;
+
+  const previous = {
+    ...first,
+    details: {...first.details, files: {Modified: ['a'], Created: ['b'], Read: ['c']}},
+  } as Previous;
+
   assert.equal(savedLines(previous).length, 4);
   const next = summarize(project(user('continue please')), files, 4000, rules, previous);
   assert.ok(next);
+  assert.match(next.summary, /Modified: a, b\n- Read: c/u);
+  assert.doesNotMatch(next.summary, /Created:/u);
   assert.match(next.summary, /change colors/u);
   assert.match(next.summary, /continue please/u);
   assert.equal(summarize([], files, 100, rules), undefined);

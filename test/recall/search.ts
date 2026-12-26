@@ -65,7 +65,9 @@ test('checks cancellation, overall deadline and VM timeouts separately', t => {
     throw Object.assign(new Error('timeout'), {code: 'ERR_SCRIPT_EXECUTION_TIMEOUT'});
   });
 
+  now.mock.mockImplementationOnce(() => 3000);
   assert.throws(() => search(rows, 'first.*'), /Simplify/u);
+  assert.deepEqual(vm.mock.calls[0]?.arguments[1], {timeout: 2000});
 
   vm.mock.mockImplementation(() => {
     throw new Error('Other');

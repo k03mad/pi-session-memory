@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1]
+
+### Fixed
+
+- Compaction summaries now list writes under `Modified` instead of guessing whether a file was created or overwritten. Files marked `Created` in earlier summaries carry over to `Modified`.
+- `recall` now reports an error when a message range is missing an endpoint.
+
 ## [0.3.0]
 
 ### Changed

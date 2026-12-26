@@ -9,6 +9,7 @@ import type {
 } from '@earendil-works/pi-coding-agent';
 
 import {chooseCut, compact, notify} from '../../app/compact/handler.ts';
+import {savedLines, type Previous} from '../../app/compact/transcript.ts';
 import {rulesFor} from '../../app/lib/config.ts';
 import {assistant, call, files, manager, project, result as reply, user} from '../helpers.ts';
 
@@ -30,7 +31,14 @@ test('cuts at turn boundaries without separating calls from results', () => {
 test('compacts locally when smaller, carries local summaries forward and defers notifications', async t => {
   const {signal} = t;
   const ui = {notify: t.mock.fn()};
-  const sessionManager = manager(user('important details '.repeat(4000)), user('keep this'));
+
+  const original = [
+    user('important details '.repeat(4000)),
+    assistant({type: 'text', text: 'original answer'}),
+    user('keep this'),
+  ];
+
+  const sessionManager = manager(...original);
 
   const ctx = {
     sessionManager,
@@ -47,7 +55,7 @@ test('compacts locally when smaller, carries local summaries forward and defers 
   const rules = rulesFor();
   const result = compact(event, ctx, rules);
   assert.ok(result.compaction);
-  assert.equal(result.compaction.firstKeptEntryId, '2');
+  assert.equal(result.compaction.firstKeptEntryId, '3');
   assert.match(result.compaction.summary, /important details/u);
   const done = {fromExtension: true, compactionEntry: result.compaction} as SessionCompactEvent;
   notify(done, ctx);
@@ -55,27 +63,47 @@ test('compacts locally when smaller, carries local summaries forward and defers 
   await setImmediate();
   assert.equal(ui.notify.mock.callCount(), 1);
   assert.match(ui.notify.mock.calls[0]?.arguments[0], /kept 1\/2/u);
-  const projection = sessionManager.buildSessionProjection();
-  const previous = {type: 'compaction', ...result.compaction};
+  const previous = {type: 'compaction', ...result.compaction} as Previous;
+  assert.ok(savedLines(previous).some(line => line.text === 'original answer (#2)'));
+
+  const history = manager(
+    ...original,
+    assistant({type: 'text', text: 'new answer'}),
+    user('more work '.repeat(4000)),
+    user('next'),
+  );
+
+  const projection = history.buildSessionProjection();
+  const summary = {role: 'compactionSummary', summary: previous.summary};
 
   const resumed = {
     ...ctx,
     sessionManager: {
-      ...sessionManager,
+      ...history,
       buildSessionProjection: () => ({
         ...projection,
-        messages: [{role: 'system', content: 'Instructions', timestamp: 1}, ...projection.messages],
-        entries: [{sourceEntry: previous, messages: [{}]}, ...projection.entries],
+        messages: [
+          {role: 'system', content: 'Instructions', timestamp: 1},
+          summary,
+          ...projection.messages.slice(2),
+        ],
+        entries: [{sourceEntry: previous, messages: [summary]}, ...projection.entries.slice(2)],
       }),
     },
   } as unknown as ExtensionContext;
 
-  assert.ok(
-    compact(
-      {...event, preparation: {...event.preparation, previousSummary: 'older'}},
-      resumed,
-      rules,
-    ).compaction,
+  const next = compact(
+    {...event, preparation: {...event.preparation, previousSummary: previous.summary}},
+    resumed,
+    rules,
+  );
+
+  assert.ok(next.compaction);
+  const answers = savedLines(next.compaction as Previous).filter(line => line.role === 'assistant');
+
+  assert.deepEqual(
+    answers.map(line => line.text),
+    ['original answer (#2)', 'new answer (#4)'],
   );
 
   notify({...done, compactionEntry: {...done.compactionEntry, tokensBefore: 0}}, ctx);
