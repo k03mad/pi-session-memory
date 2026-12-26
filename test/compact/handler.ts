@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
+import {test, type TestContext} from 'node:test';
 import {setImmediate} from 'node:timers/promises';
 
 import type {
@@ -13,24 +13,52 @@ import {savedLines, type Previous} from '../../app/compact/transcript.ts';
 import {rulesFor} from '../../app/lib/config.ts';
 import {assistant, call, files, manager, project, result as reply, user} from '../helpers.ts';
 
-test('cuts at turn boundaries without separating calls from results', () => {
+test('returns zero for an empty history', () => {
+  assert.equal(chooseCut([], 300), 0);
+});
+
+test('cuts after a single turn', () => {
+  assert.equal(chooseCut(project(user('only')), 300), 1);
+});
+
+test('never separates a tool call from its result', () => {
   const rows = project(user('old'), user('next'), assistant(call('read', {})), reply('read', 'ok'));
 
-  assert.equal(chooseCut([], 300), 0);
-  assert.equal(chooseCut(project(user('only')), 300), 1);
   assert.equal(chooseCut(rows, 300), 1);
-  const long = project(user('old'), user('large'), user('latest'));
-  long.splice(1, 1, {...(long[1] as (typeof long)[number]), size: 2000});
-  assert.equal(chooseCut(long, 600), 2);
   assert.equal(chooseCut(rows, 10), 4);
   assert.equal(chooseCut(rows, 3000), 1);
+});
+
+test('skips a turn too large to retain', () => {
+  const long = project(user('old'), user('large'), user('latest'));
+
+  long.splice(1, 1, {...(long[1] as (typeof long)[number]), size: 2000});
+
+  assert.equal(chooseCut(long, 600), 2);
+});
+
+test('cuts after an unpaired result', () => {
   assert.equal(chooseCut(project(user('old'), user('new'), reply('other', 'unpaired')), 300), 3);
+});
+
+test('retains multiple turns that fit the budget', () => {
   assert.equal(chooseCut(project(user('old'), user('work'), user('tail')), 600), 1);
 });
 
-test('compacts locally when smaller, carries local summaries forward and defers notifications', async t => {
+const compactHistory = (
+  t: TestContext,
+  notifyMock = t.mock.fn(),
+): {
+  original: Parameters<typeof manager>;
+  event: SessionBeforeCompactEvent;
+  ctx: ExtensionContext;
+  ui: {notify: typeof notifyMock};
+  rules: ReturnType<typeof rulesFor>;
+  done: SessionCompactEvent;
+  previous: Previous;
+} => {
   const {signal} = t;
-  const ui = {notify: t.mock.fn()};
+  const ui = {notify: notifyMock};
 
   const original = [
     user('important details '.repeat(4000)),
@@ -53,18 +81,38 @@ test('compacts locally when smaller, carries local summaries forward and defers 
   } as SessionBeforeCompactEvent;
 
   const rules = rulesFor();
+
   const result = compact(event, ctx, rules);
+
   assert.ok(result.compaction);
-  assert.equal(result.compaction.firstKeptEntryId, '3');
-  assert.match(result.compaction.summary, /important details/u);
+
   const done = {fromExtension: true, compactionEntry: result.compaction} as SessionCompactEvent;
+  const previous = {type: 'compaction', ...result.compaction} as Previous;
+
+  return {original, event, ctx, ui, rules, done, previous};
+};
+
+test('keeps the last turn outside the local summary', t => {
+  const {previous, done} = compactHistory(t);
+
+  assert.equal(done.compactionEntry.firstKeptEntryId, '3');
+  assert.match(done.compactionEntry.summary, /important details/u);
+  assert.ok(savedLines(previous).some(line => line.text === 'original answer (#2)'));
+});
+
+test('notifies only for extension compactions', async t => {
+  const {ctx, ui, done} = compactHistory(t);
   notify(done, ctx);
   notify({...done, fromExtension: false}, ctx);
+
   await setImmediate();
+
   assert.equal(ui.notify.mock.callCount(), 1);
   assert.match(ui.notify.mock.calls[0]?.arguments[0], /kept 1\/2/u);
-  const previous = {type: 'compaction', ...result.compaction} as Previous;
-  assert.ok(savedLines(previous).some(line => line.text === 'original answer (#2)'));
+});
+
+test('carries saved answers into the next summary', t => {
+  const {original, event, ctx, rules, previous} = compactHistory(t);
 
   const history = manager(
     ...original,
@@ -99,19 +147,25 @@ test('compacts locally when smaller, carries local summaries forward and defers 
   );
 
   assert.ok(next.compaction);
+
   const answers = savedLines(next.compaction as Previous).filter(line => line.role === 'assistant');
 
   assert.deepEqual(
     answers.map(line => line.text),
     ['original answer (#2)', 'new answer (#4)'],
   );
+});
 
+test('omits the savings percentage when the original size is zero', async t => {
+  const {ctx, ui, done} = compactHistory(t);
   notify({...done, compactionEntry: {...done.compactionEntry, tokensBefore: 0}}, ctx);
+
   await setImmediate();
+
   assert.doesNotMatch(ui.notify.mock.calls.at(-1)?.arguments[0], /%/u);
 });
 
-test('cancels when no model window or savings are available', t => {
+test('cancels without a context window', t => {
   const event = {
     signal: t.signal,
     preparation: {tokensBefore: 0, fileOps: files},
@@ -123,6 +177,18 @@ test('cancels when no model window or savings are available', t => {
   } as unknown as ExtensionContext;
 
   assert.deepEqual(compact(event, ctx, rulesFor()), {cancel: true});
+});
+
+test('cancels when compaction saves no tokens', t => {
+  const event = {
+    signal: t.signal,
+    preparation: {tokensBefore: 0, fileOps: files},
+  } as SessionBeforeCompactEvent;
+
+  const ctx = {
+    sessionManager: manager({role: 'bashExecution', excludeFromContext: true}, user('hi')),
+    getContextUsage: () => null,
+  } as unknown as ExtensionContext;
 
   assert.deepEqual(
     compact(event, {...ctx, model: {contextWindow: 1000}} as ExtensionContext, rulesFor()),

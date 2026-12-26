@@ -22,12 +22,14 @@ const tool = (name: string, path: string): Event => ({
   command: '',
 });
 
-test('skips heredoc bodies, comments and failed or ambiguous commits', () => {
+test('skips comments and heredoc bodies', () => {
   assert.deepEqual(commandLines("# skip\ncat <<'EOF'\ngit commit -m ignored\nEOF\nnpm \\\ntest"), [
     "cat <<'EOF'",
     'npm  test',
   ]);
+});
 
+test('ignores failed or ambiguous commits', () => {
   const events = [
     shell('git commit -m first', '[main abcdef123456] First'),
     shell('git commit --message="next change"', '"hash": "123456789abc"'),
@@ -92,6 +94,7 @@ test('keeps the ten most recently modified files without duplicates', () => {
   );
 
   const next = extract([tool('write', 'j'), tool('edit', 'c')], rulesFor(), previous);
+
   assert.deepEqual(next.files.Modified, ['a', 'b', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'c']);
   assert.deepEqual(previous.files.Modified, names);
 });

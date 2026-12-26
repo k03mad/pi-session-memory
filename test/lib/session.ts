@@ -13,7 +13,7 @@ import {
 } from '../../app/lib/session.ts';
 import {assistant, call, manager, project, result, user} from '../helpers.ts';
 
-test('preserves stable references across branch gaps and omits the current recall turn', () => {
+test('keeps stable references across branch gaps', () => {
   const entries = [
     {type: 'message', id: 's', message: {role: 'system'}},
     {type: 'message', id: '1', message: user('old')},
@@ -41,11 +41,13 @@ test('preserves stable references across branch gaps and omits the current recal
     history(api).map(r => r.n),
     [1, 3, 5, 6],
   );
+});
 
+test('omits the current recall turn', () => {
   assert.equal(history(manager(assistant(call('recall'))), true).length, 1);
 });
 
-test('links nested calls and errors, hides skill bodies, private shell output and disabled summaries', () => {
+const conversation = (): ReturnType<typeof eventsOf> => {
   const rows = project(
     user('<skill name="abc">hidden</skill>'),
     user([{type: 'image'}]),
@@ -73,6 +75,12 @@ test('links nested calls and errors, hides skill bodies, private shell output an
 
   const events = eventsOf(rows, rulesFor());
 
+  return events;
+};
+
+test('omits private output and skill bodies from the transcript', () => {
+  const events = conversation();
+
   assert.deepEqual(
     events.map(e => e.role),
     [
@@ -89,14 +97,27 @@ test('links nested calls and errors, hides skill bodies, private shell output an
   );
 
   assert.equal(events[0]?.role === 'user' && events[0].text, '[skill: abc]');
+});
+
+test('links nested calls to failed results', () => {
+  const events = conversation();
+
   const bash = events.at(-2);
+
   assert.ok(bash?.role === 'tool');
   assert.ok(bash.failed);
   assert.equal(bash.output, 'failed');
   assert.equal(bash.nested?.[0]?.name, 'read');
   assert.equal(bash.result, 13);
+});
+
+test('reads missing summary text as empty', () => {
   const empty = {role: 'branchSummary'} as Message;
+
   assert.equal(textOf(empty), '');
   assert.equal(displayText(empty), '');
+});
+
+test('clips without splitting a surrogate pair', () => {
   assert.equal(clip('a😀bc', 3), 'a…');
 });
