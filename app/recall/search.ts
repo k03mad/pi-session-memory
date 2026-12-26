@@ -7,13 +7,27 @@ const SEARCH_MS = 3000;
 const K = 1.2;
 const B = 0.75;
 
+interface SearchDoc {
+  n: number;
+  role: string;
+  text: string;
+}
+
 interface Hit {
-  i: number;
+  doc: SearchDoc;
   at: number;
 }
+
+interface Term {
+  text: string;
+  pattern: Map<SearchDoc, {at: number; tf: number}> | undefined;
+  frequency: number;
+  idf: number;
+}
+
 interface Ranked extends Hit {
   length: number;
-  matches: {j: number; tf: number}[];
+  matches: {term: Term; tf: number}[];
   score: number;
 }
 
@@ -73,19 +87,19 @@ const searchable = ({role, message: m}: Row): string => {
 const matchPositions = new Script(`
   const regex = new RegExp(pattern, 'gi');
   const matches = [];
-  for (let i = 0; i < docs.length; i++) {
-    if (!docs[i]) continue;
-    const hits = docs[i].matchAll(regex);
+  for (const doc of docs) {
+    if (!doc.text) continue;
+    const hits = doc.text.matchAll(regex);
     const first = hits.next().value;
     if (!first) continue;
     const tf = count ? hits.reduce(n => n + 1, 1) : 1;
-    matches.push({ i, at: first.index, tf });
+    matches.push({ doc, at: first.index, tf });
   }
   matches;
 `);
 
 const regexHits = (
-  docs: string[],
+  docs: SearchDoc[],
   pattern: string,
   deadline: number,
   count = false,
@@ -131,59 +145,72 @@ const literalHit = (text: string, term: string): {at: number; tf: number} | unde
   return tf ? {at, tf} : undefined;
 };
 
-const keywords = (docs: string[], query: string, check: () => void, deadline: number): Ranked[] => {
-  const terms = [...new Set(query.split(/\s+/))];
-
-  const patterns = terms.map(term => {
+const keywords = (
+  docs: SearchDoc[],
+  query: string,
+  check: () => void,
+  deadline: number,
+): Ranked[] => {
+  const terms: Term[] = [...new Set(query.split(/\s+/))].map(raw => {
     check();
-    const matches = regexHits(docs, term, deadline, true);
-    return matches.length > 0 ? new Map(matches.map(hit => [hit.i, hit])) : undefined;
+    const matches = regexHits(docs, raw, deadline, true);
+
+    return {
+      text: raw.toLowerCase(),
+      pattern: matches.length > 0 ? new Map(matches.map(hit => [hit.doc, hit])) : undefined,
+      frequency: 0,
+      idf: 0,
+    };
   });
 
-  const frequency = terms.map(() => 0);
   const hits: Ranked[] = [];
   let words = 0;
 
-  for (const [i, doc] of docs.entries()) {
+  for (const doc of docs) {
     check();
-    const text = doc.toLowerCase();
+    const text = doc.text.toLowerCase();
     const length = (text.match(/\s+/g)?.length ?? 0) + 1;
     words += length;
     const matches = [];
     let at = Infinity;
 
-    for (const [j, raw] of terms.entries()) {
-      const hit = patterns[j] ? patterns[j].get(i) : literalHit(text, raw.toLowerCase());
+    for (const term of terms) {
+      const hit = term.pattern ? term.pattern.get(doc) : literalHit(text, term.text);
 
       if (!hit) {
         continue;
       }
 
       at = Math.min(at, hit.at);
-      frequency[j] = (frequency[j] ?? 0) + 1;
-      matches.push({j, tf: hit.tf});
+      term.frequency++;
+      matches.push({term, tf: hit.tf});
     }
 
     if (matches.length > 0) {
-      hits.push({i, at, matches, length, score: 0});
+      hits.push({doc, at, matches, length, score: 0});
     }
   }
 
   const avg = words / docs.length;
-  const idf = frequency.map(df => Math.log(1 + (docs.length - df + 0.5) / (df + 0.5)));
+
+  for (const term of terms) {
+    const df = term.frequency;
+    term.idf = Math.log(1 + (docs.length - df + 0.5) / (df + 0.5));
+  }
 
   for (const hit of hits) {
     const norm = K * (1 - B + (B * hit.length) / avg);
 
     hit.score = hit.matches.reduce(
-      (total, {j, tf}) => total + ((idf[j] ?? 0) * tf * (K + 1)) / (tf + norm),
+      (total, {term, tf}) => total + (term.idf * tf * (K + 1)) / (tf + norm),
       0,
     );
   }
 
   hits.sort((a, b) => b.score - a.score);
-  const distinct = new Set(terms.map(term => term.toLowerCase()));
-  return distinct.size > 1 ? hits.filter(h => h.score >= (hits[0]?.score ?? 0) * 0.2) : hits;
+  const [best] = hits;
+  const distinct = new Set(terms.map(term => term.text));
+  return best && distinct.size > 1 ? hits.filter(h => h.score >= best.score * 0.2) : hits;
 };
 
 const snippet = (text: string, offset: number): string => {
@@ -213,7 +240,7 @@ export const search = (
   rows: Row[],
   query: string,
   signal?: AbortSignal,
-): {total: number; results: {n: number; role: string; text: string}[]} => {
+): {total: number; results: SearchDoc[]} => {
   const deadline = Date.now() + SEARCH_MS;
 
   const check = (): void => {
@@ -226,7 +253,7 @@ export const search = (
 
   const docs = rows.map(row => {
     check();
-    return searchable(row);
+    return {n: row.n, role: row.role, text: searchable(row)};
   });
 
   check();
@@ -236,20 +263,14 @@ export const search = (
     hits = keywords(docs, query, check, deadline);
   }
 
-  const results = hits.slice(0, MAX_HITS).map(({i, at}) => {
+  const results = hits.slice(0, MAX_HITS).map(({doc, at}) => {
     check();
-    const row = rows[i];
-
-    if (!row) {
-      throw new Error('Invalid search result');
-    }
-
-    const offset = row.role.length + 1;
+    const offset = doc.role.length + 1;
 
     return {
-      n: row.n,
-      role: row.role,
-      text: snippet((docs[i] ?? '').slice(offset), Math.max(0, at - offset)),
+      n: doc.n,
+      role: doc.role,
+      text: snippet(doc.text.slice(offset), Math.max(0, at - offset)),
     };
   });
 

@@ -193,13 +193,13 @@ export const recall = (
 ): AgentToolResult<Status> => {
   signal?.throwIfAborted();
   const {range, expand: indices, page = 1} = args;
-  const query = args.query?.trim();
+  const query = args.query?.trim() ?? '';
 
   if ([range, indices, query].filter(Boolean).length !== 1) {
     throw new Error('Use exactly one of query, range or expand.');
   }
 
-  const file = query?.match(/^#(\d+):(.+)$/);
+  const file = query.match(/^#(\d+):(.+)$/);
   const rows = history(manager, Boolean(query && !file));
 
   let hint = '',
@@ -221,12 +221,18 @@ export const recall = (
     label = count(wanted.size, 'message');
     result = textPage(expand(rows, wanted), page);
   } else if (range) {
-    const items = rows.filter(row => row.n >= (range[0] ?? 0) && row.n <= (range[1] ?? 0));
+    const [from, to] = range;
+
+    if (from === undefined || to === undefined) {
+      throw new Error('Expected a message range [from, to].');
+    }
+
+    const items = rows.filter(row => row.n >= from && row.n <= to);
     label = count(items.length, 'message');
     result = pageOf(items, 20, page, row => header(row) + clip(displayText(row.message, 300), 620));
     hint = 'Use expand:[N] for full text.';
   } else {
-    const {total, results} = search(rows, query ?? '', signal);
+    const {total, results} = search(rows, query, signal);
 
     label =
       count(total, 'match', 'matches') +
