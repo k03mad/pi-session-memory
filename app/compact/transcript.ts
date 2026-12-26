@@ -1,7 +1,7 @@
 import type {CompactionEntry} from '@earendil-works/pi-coding-agent';
 
-import {type Records, commandLines, segmenter, wordsOf} from './extract.ts';
-import {type Call, type Event, clip, oneLine, paths} from './session.ts';
+import {type Records, commandLines, segmenter, wordsOf} from '../lib/extract.ts';
+import {type Call, type Event, clip, oneLine, paths} from '../lib/session.ts';
 
 export interface Line {
   role: string;

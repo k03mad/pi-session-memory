@@ -1,7 +1,7 @@
 import type {ToolDefinition} from '@earendil-works/pi-coding-agent';
 import {Text, stripTerminalSequences, truncateToWidth} from '@earendil-works/pi-tui';
 
-import type {parameters, Status} from './recall.ts';
+import type {parameters, Status} from './tool.ts';
 
 type Definition = ToolDefinition<typeof parameters, Status>;
 

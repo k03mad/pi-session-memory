@@ -1,8 +1,9 @@
 import type {FileOperations} from '@earendil-works/pi-coding-agent';
 
-import type {Rules} from './config.ts';
-import {commandLines} from './extract.ts';
-import {type Call, type Event, paths} from './session.ts';
+import type {Rules} from '../lib/config.ts';
+import {commandLines} from '../lib/extract.ts';
+import {type Call, type Event, paths} from '../lib/session.ts';
+
 import {formatEvent, type Line, transcript} from './transcript.ts';
 
 const trivial =

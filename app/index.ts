@@ -1,9 +1,9 @@
 import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 
-import {compact, notify} from './app/compact.ts';
-import {loadRules, rulesFor} from './app/config.ts';
-import {parameters, recall} from './app/recall.ts';
-import {renderCall, renderResult} from './app/render.ts';
+import {compact, notify} from './compact/handler.ts';
+import {loadRules, rulesFor} from './lib/config.ts';
+import {renderCall, renderResult} from './recall/render.ts';
+import {parameters, recall} from './recall/tool.ts';
 
 export default function sessionMemory(pi: ExtensionAPI): void {
   let rules = rulesFor();

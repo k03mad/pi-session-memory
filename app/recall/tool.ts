@@ -1,7 +1,6 @@
 import {type AgentToolResult, DEFAULT_MAX_BYTES} from '@earendil-works/pi-coding-agent';
 import {Type, type Static} from 'typebox';
 
-import {search} from './search.ts';
 import {
   type Manager,
   type Row,
@@ -11,7 +10,9 @@ import {
   displayText,
   history,
   paths,
-} from './session.ts';
+} from '../lib/session.ts';
+
+import {search} from './search.ts';
 
 const index = Type.Integer({minimum: 1});
 

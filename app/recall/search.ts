@@ -1,6 +1,6 @@
 import {Script} from 'node:vm';
 
-import {type Row, callsOf, clip, textOf} from './session.ts';
+import {type Row, callsOf, clip, textOf} from '../lib/session.ts';
 
 const MAX_HITS = 50;
 const SEARCH_MS = 3000;

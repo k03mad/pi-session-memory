@@ -17,8 +17,7 @@
     "url": "git+https://github.com/k03mad/pi-session-memory.git"
   },
   "files": [
-    "app/*.ts",
-    "index.ts",
+    "app",
     "CHANGELOG.md"
   ],
   "type": "module",
@@ -53,7 +52,7 @@
   },
   "pi": {
     "extensions": [
-      "./index.ts"
+      "./app/index.ts"
     ],
     "image": "https://raw.githubusercontent.com/k03mad/pi-session-memory/master/screenshot.svg"
   }

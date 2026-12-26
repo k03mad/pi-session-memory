@@ -7,8 +7,9 @@ import {
   estimateTokens,
 } from '@earendil-works/pi-coding-agent';
 
-import type {Rules} from './config.ts';
-import {callsOf, type Projected, type Message, numbers} from './session.ts';
+import type {Rules} from '../lib/config.ts';
+import {callsOf, type Projected, type Message, numbers} from '../lib/session.ts';
+
 import {summarize} from './summary.ts';
 import type {Details, Previous} from './transcript.ts';
 

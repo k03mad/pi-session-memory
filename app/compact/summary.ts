@@ -1,9 +1,10 @@
 import type {FileOperations} from '@earendil-works/pi-coding-agent';
 
-import type {Rules} from './config.ts';
-import {extract} from './extract.ts';
+import type {Rules} from '../lib/config.ts';
+import {extract} from '../lib/extract.ts';
+import {type Projected, eventsOf} from '../lib/session.ts';
+
 import {select} from './rank.ts';
-import {type Projected, eventsOf} from './session.ts';
 import {type Details, type Previous, type Span, savedLines, transcript} from './transcript.ts';
 
 const note =
