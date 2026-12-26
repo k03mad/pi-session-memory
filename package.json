@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-session-memory",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Compact Pi sessions locally and let the agent retrieve earlier messages, tool results and file changes",
   "keywords": [
     "compaction",

@@ -29,6 +29,18 @@ for (const [args, label, expanded] of [
   });
 }
 
+test('keeps the ellipsis in the accent color of a shortened recall query', t => {
+  t.mock.method(theme, 'fg', (color: string, value: string) =>
+    color === 'accent' ? `[${value}]` : value,
+  );
+
+  const ctx = {expanded: false} as Parameters<typeof renderCall>[2];
+
+  const call = renderCall({query: 'x'.repeat(120)}, theme, ctx);
+
+  assert.equal(call.render(150).join('').trim(), `recall ["${'x'.repeat(98)}…]`);
+});
+
 test('removes terminal escapes from expanded output', () => {
   const ctx = {expanded: false, isError: false} as Parameters<typeof renderCall>[2];
 

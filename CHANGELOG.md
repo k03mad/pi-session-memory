@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.4]
+
+### Changed
+
+- Shortened `recall` queries now end with a single ellipsis (`…`) in the same color as the query.
+
 ## [0.3.3]
 
 ### Changed
